@@ -1,0 +1,209 @@
+{% extends "layout.html" %}
+{% block title %}Predictor & Batch CSV | Customer Churn Prediction in Telecommunications{% endblock %}
+{% block content %}
+
+    <div class="card mb-3 border-primary">
+      <div class="card-body py-2">
+        {% if user_msg %}
+          <div class="alert alert-{{ 'success' if user_msg[0] else 'warning' }} py-1 px-2 mb-2 small">{{ user_msg[1] }}</div>
+        {% endif %}
+        <div class="row g-2 align-items-center">
+          <div class="col-md-5">
+            <label class="form-label small fw-bold mb-1">Active User for Prediction & Audit Log</label>
+            <select name="predictor_user" form="singlePredictForm" class="form-select form-select-sm" onchange="this.form.submit()">
+              {% for u in all_users or [{'username': 'admin', 'role': 'admin'}] %}
+                <option value="{{ u.username }}" {% if u.username == (active_predictor_user or 'admin') %}selected{% endif %}>
+                  {{ u.username }} ({{ u.role }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-7">
+            <form method="POST" class="row g-1 align-items-end">
+              <input type="hidden" name="action" value="add_user">
+              <div class="col-sm-5">
+                <label class="form-label small fw-bold mb-1">Add New User</label>
+                <input type="text" name="new_username" class="form-control form-control-sm" placeholder="e.g. yohannes_new" required>
+              </div>
+              <div class="col-sm-4">
+                <label class="form-label small fw-bold mb-1">Role</label>
+                <select name="new_role" class="form-select form-select-sm">
+                  <option value="analyst">analyst</option>
+                  <option value="admin">admin</option>
+                </select>
+              </div>
+              <div class="col-sm-3">
+                <button type="submit" class="btn btn-sm btn-primary w-100">+ Add User</button>
+              </div>
+            
+        <div class="mb-2">
+          <label class="form-label small fw-bold mb-1">Decision Threshold (Default 0.50)</label>
+          <input type="number" step="0.05" min="0.10" max="0.90" name="threshold" value="{{ request.form.get('threshold', '0.50') }}" class="form-control form-control-sm">
+        </div>
+        
+</form>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="alert alert-info d-flex justify-content-between align-items-center mb-3" role="alert">
+      <div><strong>Active Predictor User:</strong> <span class="badge bg-primary">{{ current_user or session.get('user', 'admin') }}</span></div>
+      <div class="small text-muted">Every prediction is logged under user: <strong>{{ current_user or session.get('user', 'admin') }}</strong></div>
+    </div>
+    
+<div class="mb-4">
+  <h3 class="fw-bold mb-1">Customer Churn Predictor (Single &amp; Batch CSV)</h3>
+  <p class="text-muted small mb-0">Predict churn probability for an individual subscriber or upload a CSV batch for bulk scoring.</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card card-pro p-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-person-check text-primary me-2"></i>Single Customer Prediction</h5>
+      <form method="POST">
+        <input type="hidden" name="action" value="single">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Tenure (Months)</label>
+            <input type="number" name="tenure" class="form-control" value="{{ form_values.tenure }}" min="0" max="100" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Monthly Charges ($)</label>
+            <input type="number" step="0.01" name="MonthlyCharges" class="form-control" value="{{ form_values.MonthlyCharges }}" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Total Charges ($)</label>
+            <input type="number" step="0.01" name="TotalCharges" class="form-control" value="{{ form_values.TotalCharges }}" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Contract</label>
+            <select name="Contract" class="form-select">
+              {% for opt in ['Month-to-month', 'One year', 'Two year'] %}
+              <option value="{{ opt }}" {% if form_values.Contract == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Internet Service</label>
+            <select name="InternetService" class="form-select">
+              {% for opt in ['Fiber optic', 'DSL', 'No'] %}
+              <option value="{{ opt }}" {% if form_values.InternetService == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Payment Method</label>
+            <select name="PaymentMethod" class="form-select">
+              {% for opt in ['Electronic check', 'Mailed check', 'Bank transfer (automatic)', 'Credit card (automatic)'] %}
+              <option value="{{ opt }}" {% if form_values.PaymentMethod == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Online Security</label>
+            <select name="OnlineSecurity" class="form-select">
+              {% for opt in ['No', 'Yes', 'No internet service'] %}
+              <option value="{{ opt }}" {% if form_values.OnlineSecurity == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Tech Support</label>
+            <select name="TechSupport" class="form-select">
+              {% for opt in ['No', 'Yes', 'No internet service'] %}
+              <option value="{{ opt }}" {% if form_values.TechSupport == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Paperless Billing</label>
+            <select name="PaperlessBilling" class="form-select">
+              {% for opt in ['Yes', 'No'] %}
+              <option value="{{ opt }}" {% if form_values.PaperlessBilling == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-4 px-4 py-2 fw-semibold rounded-3">
+          <i class="bi bi-search me-1"></i>Predict Churn Risk
+        </button>
+      </form>
+
+      {% if single_result %}
+      <div class="alert mt-4 mb-0 rounded-3 {% if single_result.is_churn %}alert-danger{% else %}alert-success{% endif %}">
+        <div class="d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-1">{{ single_result.prediction }}</h6>
+          <span class="badge {% if single_result.is_churn %}bg-danger{% else %}bg-success{% endif %}">{{ single_result.risk }}</span>
+        </div>
+        <div class="small mb-1"><strong>Churn Probability:</strong> {{ single_result.probability }}%</div>
+        <div class="small"><strong>Retention Action:</strong> {{ single_result.recommendation }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card card-pro p-4 mb-4">
+      <h5 class="fw-bold mb-2"><i class="bi bi-filetype-csv text-success me-2"></i>Batch CSV Prediction</h5>
+      <p class="small text-muted">Upload a CSV file containing customer columns (<code>tenure</code>, <code>MonthlyCharges</code>, <code>Contract</code>, etc.).</p>
+      {% if batch_error %}
+      <div class="alert alert-danger py-2 small">{{ batch_error }}</div>
+      {% endif %}
+      <form method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="action" value="batch">
+        <input type="file" name="csv_file" accept=".csv" class="form-control mb-3" required>
+        <button type="submit" class="btn btn-success w-100 rounded-3 fw-semibold">
+          <i class="bi bi-upload me-1"></i>Run Batch Scoring
+        </button>
+      </form>
+      {% if batch_preview %}
+      <hr>
+      <div class="small mb-2">
+        Scored <strong>{{ batch_preview.total_rows }}</strong> customers ·
+        <span class="text-danger fw-semibold">{{ batch_preview.high_risk_count }} High Risk</span>
+      </div>
+      <a href="{{ url_for('download_batch') }}" class="btn btn-sm btn-outline-success w-100 mb-2">
+        <i class="bi bi-download me-1"></i>Download Scored CSV
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if batch_preview %}
+<div class="card card-pro p-4 mt-4">
+  <h6 class="fw-bold mb-3">Batch Prediction Preview (First 15 Rows)</h6>
+  <div class="table-responsive">
+    <table class="table table-sm table-striped small">
+      <thead>
+        <tr>
+          {% for col in batch_preview.columns[:8] %}
+          <th>{{ col }}</th>
+          {% endfor %}
+          <th>Churn_Probability_%</th>
+          <th>Predicted_Churn</th>
+          <th>Risk_Level</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in batch_preview.rows %}
+        <tr>
+          {% for col in batch_preview.columns[:8] %}
+          <td>{{ r[col] }}</td>
+          {% endfor %}
+          <td>{{ r['Churn_Probability_%'] }}%</td>
+          <td>{{ r['Predicted_Churn'] }}</td>
+          <td>{{ r['Risk_Level'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

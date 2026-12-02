@@ -1,0 +1,74 @@
+{% extends "layout.html" %}
+{% block title %}Analytics & Models | Customer Churn Prediction in Telecommunications
+        {% if top_features %}
+        <div class="card mt-4 shadow-sm">
+          <div class="card-header fw-bold">Top Model Feature Drivers (Explainability)</div>
+          <div class="card-body p-0">
+            <table class="table table-sm table-striped mb-0">
+              <thead><tr><th>Feature</th><th>Importance</th></tr></thead>
+              <tbody>
+                {% for item in top_features %}
+                <tr><td>{{ item.feature }}</td><td>{{ item.importance }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endif %}
+        
+{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-1">Statistical &amp; Model Performance Analytics</h3>
+    <p class="text-muted small mb-0">SciPy hypothesis testing, model metrics, decision boundaries, and churn feature drivers.</p>
+  </div>
+  <a href="{{ url_for('predict') }}" class="btn btn-primary rounded-3"><i class="bi bi-cpu me-1"></i>Try Live Predictor</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-2"><div class="card card-pro p-3 text-center"><div class="small text-muted">Accuracy</div><div class="fs-5 fw-bold">{{ metrics.accuracy }}</div></div></div>
+  <div class="col-6 col-md-2"><div class="card card-pro p-3 text-center"><div class="small text-muted">Precision</div><div class="fs-5 fw-bold">{{ metrics.precision }}</div></div></div>
+  <div class="col-6 col-md-2"><div class="card card-pro p-3 text-center"><div class="small text-muted">Recall</div><div class="fs-5 fw-bold">{{ metrics.recall }}</div></div></div>
+  <div class="col-6 col-md-2"><div class="card card-pro p-3 text-center"><div class="small text-muted">F1-Score</div><div class="fs-5 fw-bold">{{ metrics.f1 }}</div></div></div>
+  <div class="col-6 col-md-2"><div class="card card-pro p-3 text-center"><div class="small text-muted">ROC-AUC</div><div class="fs-5 fw-bold text-success">{{ metrics.roc_auc }}</div></div></div>
+  <div class="col-6 col-md-2"><div class="card card-pro p-3 text-center"><div class="small text-muted">Model</div><div class="fs-6 fw-bold text-primary">{{ metrics.best_model }}</div></div></div>
+</div>
+
+<div class="card card-pro p-4 mb-4">
+  <h5 class="fw-bold mb-3"><i class="bi bi-calculator text-primary me-2"></i>SciPy Statistical Significance Findings</h5>
+  <div class="row g-3 small">
+    <div class="col-md-6">
+      <div class="p-3 bg-light rounded-3">
+        <div class="fw-bold mb-2">Chi-Square Tests (Categorical vs. Churn)</div>
+        <ul class="mb-0">
+          <li><strong>Contract:</strong> &chi;&sup2; = 1184.60, p &lt; 0.001 (Month-to-month has highest churn)</li>
+          <li><strong>OnlineSecurity / TechSupport:</strong> &chi;&sup2; = 850.00 / 828.20, p &lt; 0.001</li>
+          <li><strong>InternetService / PaymentMethod:</strong> &chi;&sup2; = 732.31 / 648.14, p &lt; 0.001</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="p-3 bg-light rounded-3">
+        <div class="fw-bold mb-2">Mann-Whitney U Tests (Numerical vs. Churn)</div>
+        <ul class="mb-0">
+          <li><strong>tenure:</strong> Median Stay = 38.0m vs. Median Churn = 10.0m (p &lt; 0.001)</li>
+          <li><strong>MonthlyCharges:</strong> Median Stay = $64.43 vs. Median Churn = $79.65 (p &lt; 0.001)</li>
+          <li><strong>TotalCharges:</strong> Median Stay = $1,679.53 vs. Median Churn = $703.55 (p &lt; 0.001)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  {% for chart in charts %}
+  <div class="col-md-6">
+    <div class="card card-pro p-3 h-100">
+      <div class="fw-semibold small text-secondary mb-2">{{ chart.replace('_', ' ').replace('.png', '').title() }}</div>
+      <img src="{{ url_for('static', filename='charts/' + chart) }}" class="img-fluid rounded-3" alt="{{ chart }}">
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | Customer Churn Prediction in Telecommunications</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    body {
+      background: radial-gradient(circle at top left, #1e3a8a, #0f172a 70%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    .auth-wrapper {
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+      background: #ffffff;
+    }
+    .brand-panel {
+      background: linear-gradient(160deg, #1d4ed8 0%, #0f172a 100%);
+      color: #ffffff;
+      padding: 3rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .badge-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+      padding: 6px 12px;
+      border-radius: 50px;
+      display: inline-block;
+      width: fit-content;
+    }
+    .form-panel {
+      padding: 3rem 2.75rem;
+    }
+  </style>
+</head>
+<body>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-9 col-xl-8">
+      <div class="row g-0 auth-wrapper">
+        <div class="col-md-6 brand-panel">
+          <div>
+            <span class="badge-pill mb-3"><i class="bi bi-broadcast me-1"></i> TELECOM ML SYSTEM</span>
+            <h3 class="fw-bold lh-base mb-3">Customer Churn Prediction in Telecommunications</h3>
+            <p class="small text-light opacity-75 mb-4">
+              End-to-end Machine Learning system for predicting telecom customer churn, analyzing retention drivers, and supporting decision-making.
+            </p>
+          </div>
+          <div class="border-top border-light border-opacity-25 pt-3 small opacity-75">
+            <div class="mb-1"><i class="bi bi-cpu me-2"></i>Scikit-Learn, Random Forest &amp; XGBoost</div>
+            <div><i class="bi bi-shield-lock me-2"></i>Authorized User Access</div>
+          </div>
+        </div>
+
+        <div class="col-md-6 form-panel bg-white">
+          <div class="mb-4">
+            <h4 class="fw-bold text-dark mb-1">System Login</h4>
+            <p class="text-muted small mb-0">Enter your credentials to continue.</p>
+          </div>
+
+          {% if error %}
+          <div class="alert alert-danger py-2 small">{{ error }}</div>
+          {% endif %}
+
+          <form method="POST" autocomplete="off">
+            <div class="mb-3">
+              <label for="u_input" class="form-label small fw-semibold text-secondary">Username</label>
+              <input type="text" id="u_input" name="username" value="" class="form-control" autocomplete="off" required>
+            </div>
+
+            <div class="mb-4">
+              <label for="p_input" class="form-label small fw-semibold text-secondary">Password</label>
+              <div class="input-group">
+                <input type="password" id="p_input" name="password" value="" class="form-control" autocomplete="new-password" required>
+                <button class="btn btn-outline-secondary" type="button" id="togglePwd" tabindex="-1">
+                  <i class="bi bi-eye" id="eyeIcon"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold rounded-3">
+              Sign In <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </form>
+
+          <div class="mt-4 pt-2 text-center border-top">
+            <small class="text-muted">Customer Churn Prediction in Telecommunications</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const toggleBtn = document.getElementById('togglePwd');
+  const pwdInput = document.getElementById('p_input');
+  const eyeIcon = document.getElementById('eyeIcon');
+  toggleBtn.addEventListener('click', () => {
+    const isHidden = pwdInput.type === 'password';
+    pwdInput.type = isHidden ? 'text' : 'password';
+    eyeIcon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+  });
+</script>
+</body>
+</html>

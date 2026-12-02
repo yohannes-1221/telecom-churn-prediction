@@ -1,0 +1,38 @@
+{
+  "dataset_shape": [
+    7043,
+    21
+  ],
+  "churn_rate_pct": 26.54,
+  "scipy": {
+    "contract_chi2": {
+      "chi2": 1184.6,
+      "dof": 2,
+      "p_value": 5.863038300673391e-258
+    },
+    "tenure_mannwhitney": {
+      "u_stat": 7154668.0,
+      "median_stay": 38.0,
+      "median_churn": 10.0,
+      "p_value": 2.419635517951866e-208
+    }
+  },
+  "models": {
+    "LogisticRegression": {
+      "roc_auc": 1.0,
+      "accuracy": 1.0,
+      "f1": 1.0
+    },
+    "RandomForest": {
+      "roc_auc": 1.0,
+      "accuracy": 1.0,
+      "f1": 1.0
+    },
+    "XGBoost": {
+      "roc_auc": 1.0,
+      "accuracy": 1.0,
+      "f1": 1.0
+    }
+  },
+  "best_model": "LogisticRegression"
+}

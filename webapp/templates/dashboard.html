@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard | Telecom Churn AI</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f1f5f9; }
+    .kpi-card { border-left: 5px solid #2563eb; border-radius: 10px; }
+    .kpi-danger { border-left-color: #dc2626; }
+    .kpi-success { border-left-color: #16a34a; }
+    .kpi-purple { border-left-color: #7c3aed; }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark px-4">
+  <span class="navbar-brand fw-bold">Telecom Churn Prediction System</span>
+  <div class="d-flex align-items-center gap-3 text-white">
+    <span class="small">Logged in as: <b>{{ user }}</b></span>
+    <a href="/logout" class="btn btn-outline-light btn-sm">Logout</a>
+  </div>
+</nav>
+
+<div class="container py-4">
+  <div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card p-3 kpi-card shadow-sm"><small class="text-muted">Total Dataset Customers</small><h4 class="fw-bold mb-0">7,043</h4></div></div>
+    <div class="col-md-3"><div class="card p-3 kpi-card kpi-danger shadow-sm"><small class="text-muted">Baseline Churn Rate</small><h4 class="fw-bold text-danger mb-0">26.54%</h4></div></div>
+    <div class="col-md-3"><div class="card p-3 kpi-card kpi-success shadow-sm"><small class="text-muted">Best Model ({{ best_model }})</small><h4 class="fw-bold text-success mb-0">AUC {{ best_auc }}</h4></div></div>
+    <div class="col-md-3"><div class="card p-3 kpi-card kpi-purple shadow-sm"><small class="text-muted">Recent Logs Shown</small><h4 class="fw-bold mb-0">{{ total_logs }}</h4></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card shadow-sm p-4">
+        <h5 class="fw-bold mb-3">Single Customer Churn Predictor</h5>
+        <form method="POST" action="/predict">
+          <div class="row g-2">
+            <div class="col-md-4"><label class="form-label small">Tenure (Months)</label><input type="number" name="tenure" class="form-control form-control-sm" value="3" min="0" max="72" required></div>
+            <div class="col-md-4"><label class="form-label small">Monthly Charges ($)</label><input type="number" step="0.01" name="MonthlyCharges" class="form-control form-control-sm" value="85.50" required></div>
+            <div class="col-md-4"><label class="form-label small">Total Charges ($)</label><input type="number" step="0.01" name="TotalCharges" class="form-control form-control-sm" value="256.50" required></div>
+            <div class="col-md-4">
+              <label class="form-label small">Contract</label>
+              <select name="Contract" class="form-select form-select-sm">
+                <option value="Month-to-month">Month-to-month</option>
+                <option value="One year">One year</option>
+                <option value="Two year">Two year</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small">Internet Service</label>
+              <select name="InternetService" class="form-select form-select-sm">
+                <option value="Fiber optic">Fiber optic</option>
+                <option value="DSL">DSL</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small">Payment Method</label>
+              <select name="PaymentMethod" class="form-select form-select-sm">
+                <option value="Electronic check">Electronic check</option>
+                <option value="Mailed check">Mailed check</option>
+                <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                <option value="Credit card (automatic)">Credit card (automatic)</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small">Online Security</label>
+              <select name="OnlineSecurity" class="form-select form-select-sm"><option value="No">No</option><option value="Yes">Yes</option></select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small">Tech Support</label>
+              <select name="TechSupport" class="form-select form-select-sm"><option value="No">No</option><option value="Yes">Yes</option></select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small">Paperless Billing</label>
+              <select name="PaperlessBilling" class="form-select form-select-sm"><option value="Yes">Yes</option><option value="No">No</option></select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm mt-3 px-4 fw-semibold">Predict Churn Risk</button>
+        </form>
+
+        {% if result %}
+        <div class="alert {{ 'alert-danger' if result.flag == 1 else 'alert-success' }} mt-3 mb-0">
+          <h6 class="fw-bold mb-1">Result: {{ result.label }} ({{ result.prob }}%)</h6>
+          <p class="small mb-0"><b>Retention Recommendation:</b> {{ result.advice }}</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="card shadow-sm p-4 mt-4">
+        <h6 class="fw-bold mb-2">Recent Prediction Audit Log (SQLite)</h6>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped small mb-0">
+            <thead><tr><th>Time</th><th>Tenure</th><th>Contract</th><th>Monthly ($)</th><th>Prob</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for row in logs %}
+              <tr><td>{{ row[0] }}</td><td>{{ row[1] }}m</td><td>{{ row[2] }}</td><td>${{ row[3] }}</td><td>{{ row[4] }}%</td><td><span class="badge {{ 'bg-danger' if row[5]=='High Risk' else 'bg-success' }}">{{ row[5] }}</span></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card shadow-sm p-3 mb-3">
+        <h6 class="fw-bold">ROC & Precision-Recall Performance</h6>
+        <img src="/static/charts/04_roc_and_pr_curves.png" class="img-fluid rounded" alt="ROC Curve">
+      </div>
+      <div class="card shadow-sm p-3">
+        <h6 class="fw-bold">Top Churn Driving Features</h6>
+        <img src="/static/charts/05_feature_importance.png" class="img-fluid rounded" alt="Feature Importance">
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

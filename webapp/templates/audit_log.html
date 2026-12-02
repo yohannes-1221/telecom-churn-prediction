@@ -1,0 +1,60 @@
+<a href="/audit-log/export" class="btn btn-sm btn-outline-success ms-2">Export CSV</a>
+{% extends "layout.html" %}
+{% block title %}Audit Log | Customer Churn Prediction in Telecommunications{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-1">SQLite Prediction Audit Log</h3>
+    <p class="text-muted small mb-0">Persistent history of single and batch churn predictions.</p>
+  </div>
+  <div class="btn-group">
+    <a href="{{ url_for('audit_log', risk='ALL') }}" class="btn btn-sm {% if risk_filter == 'ALL' %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+    <a href="{{ url_for('audit_log', risk='High Risk') }}" class="btn btn-sm {% if risk_filter == 'High Risk' %}btn-danger{% else %}btn-outline-danger{% endif %}">High Risk</a>
+    <a href="{{ url_for('audit_log', risk='Medium Risk') }}" class="btn btn-sm {% if risk_filter == 'Medium Risk' %}btn-warning{% else %}btn-outline-warning{% endif %}">Medium Risk</a>
+    <a href="{{ url_for('audit_log', risk='Low Risk') }}" class="btn btn-sm {% if risk_filter == 'Low Risk' %}btn-success{% else %}btn-outline-success{% endif %}">Low Risk</a>
+  </div>
+</div>
+
+<div class="card card-pro p-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Timestamp</th>
+          <th>User</th>
+          <th>Mode</th>
+          <th>Tenure</th>
+          <th>Contract</th>
+          <th>Internet</th>
+          <th>Monthly ($)</th>
+          <th>Probability</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in logs %}
+        <tr>
+          <td>{{ row.id }}</td>
+          <td>{{ row.timestamp }}</td>
+          <td>{{ row.username }}</td>
+          <td><span class="badge bg-secondary">{{ row.mode }}</span></td>
+          <td>{{ row.tenure }}m</td>
+          <td>{{ row.contract }}</td>
+          <td>{{ row.internet_service }}</td>
+          <td>${{ "%.2f"|format(row.monthly_charges) }}</td>
+          <td><strong>{{ "%.2f"|format(row.probability * 100) }}%</strong></td>
+          <td>
+            <span class="badge {% if row.risk_level == 'High Risk' %}bg-danger{% elif row.risk_level == 'Medium Risk' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+              {{ row.risk_level }}
+            </span>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="text-center text-muted py-4">No prediction logs found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
